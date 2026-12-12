@@ -4,7 +4,7 @@ session_start();
 require __DIR__ . '/config.php';
 
 function e(?string $v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
-function redirect(string $to = 'index.php'): never { header('Location: ' . $to); exit; }
+function redirect(string $to = 'index.php'): void { header('Location: ' . $to); exit; }
 function user(): ?array { return $_SESSION['user'] ?? null; }
 function is_staff(): bool { return in_array(user()['role'] ?? '', ['staff','admin'], true); }
 function is_admin(): bool { return (user()['role'] ?? '') === 'admin'; }
