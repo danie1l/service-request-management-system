@@ -2,6 +2,8 @@
 declare(strict_types=1);
 session_start();
 require __DIR__ . '/config.php';
+$portal = defined('APP_PORTAL') ? APP_PORTAL : 'customer';
+$assetPrefix = defined('APP_PORTAL') ? '../' : '';
 
 function e(?string $v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 function redirect(string $to = 'index.php'): void { header('Location: ' . $to); exit; }
@@ -37,31 +39,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo) {
             flash('Your account is ready. You can now submit a service request.');
             redirect();
         }
-        if ($action === 'bootstrap_admin') {
-            $count = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role='admin'")->fetchColumn();
-            if ($count > 0) throw new RuntimeException('An administrator account already exists. Please sign in.');
-            $name = trim($_POST['name'] ?? '');
-            $email = strtolower(trim($_POST['email'] ?? ''));
-            $password = $_POST['password'] ?? '';
-            if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 10) {
-                throw new RuntimeException('Enter your name, a valid email and a password of at least 10 characters.');
-            }
-            $stmt = $pdo->prepare("INSERT INTO users (name,email,password,role) VALUES (?,?,?,'admin')");
-            $stmt->execute([$name,$email,password_hash($password, PASSWORD_DEFAULT)]);
-            flash('Initial administrator created. Sign in with the administrator account.');
-            redirect();
-        }
         if ($action === 'login') {
             $stmt = $pdo->prepare('SELECT * FROM users WHERE email = ?');
             $stmt->execute([strtolower(trim($_POST['email'] ?? ''))]);
             $account = $stmt->fetch();
+            if ($portal === 'admin' && (!$account || $account['role'] !== 'admin')) throw new RuntimeException('Administrator access required.');
+            if ($portal === 'staff' && (!$account || !in_array($account['role'], ['staff','admin'], true))) throw new RuntimeException('Staff access required.');
             if (!$account || !password_verify($_POST['password'] ?? '', $account['password'])) {
                 throw new RuntimeException('The email or password is incorrect.');
             }
             session_regenerate_id(true);
             $_SESSION['user'] = ['id'=>(int)$account['id'],'name'=>$account['name'],'email'=>$account['email'],'role'=>$account['role']];
             flash('Welcome back, ' . $account['name'] . '.');
-            redirect();
+            redirect('index.php');
         }
         if ($action === 'logout') { $_SESSION = []; session_destroy(); redirect(); }
         require_login();
@@ -148,7 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo) {
 $flash = $_SESSION['flash'] ?? null; unset($_SESSION['flash']);
 $view = $_GET['view'] ?? 'dashboard';
 $requests = []; $selected = null; $updates = []; $staff = []; $managedUsers = []; $needsBootstrap = false;
-if ($pdo) $needsBootstrap = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role='admin'")->fetchColumn() === 0;
+
 if ($pdo && user()) {
     if ($view === 'admin_users' && is_admin()) {
         $managedUsers=$pdo->query('SELECT id,name,email,role,created_at FROM users ORDER BY created_at DESC')->fetchAll();
@@ -174,7 +164,7 @@ if ($pdo && user()) {
 function badge(string $status): string { return strtolower(str_replace(' ','-', $status)); }
 ?>
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=e(APP_NAME)?> — Service Request Management</title><link rel="stylesheet" href="assets/style.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=e(APP_NAME)?> — Service Request Management</title><link rel="stylesheet" href="<?=e($assetPrefix)?>assets/style.css"></head>
 <body>
 <header class="topbar"><a class="brand" href="index.php"><span class="brand-mark">S</span> ServiceDesk</a><?php if(user()): ?><nav><a href="index.php">Dashboard</a><?php if(is_admin()): ?><a href="?view=admin_users">User management</a><?php endif; ?><a href="?view=new">New request</a><span class="user-chip"><?=e(user()['name'])?> · <?=e(user()['role'])?></span><form method="post" class="inline"><?=csrf_field()?><input type="hidden" name="action" value="logout"><button class="link-button">Sign out</button></form></nav><?php endif; ?></header>
 <main class="container">
@@ -184,10 +174,10 @@ function badge(string $status): string { return strtolower(str_replace(' ','-', 
 <div class="hero"><p class="eyebrow">SERVICE REQUEST PORTAL</p><h1>Get the help you need,<br><span>without the back-and-forth.</span></h1><p>Submit a request, follow its progress and keep every update in one place.</p></div>
 <?php elseif(!user()): ?>
 <div class="auth-layout"><section class="hero"><p class="eyebrow">SERVICE REQUEST PORTAL</p><h1>Support that keeps<br><span>moving forward.</span></h1><p>Submit service requests, track progress and stay informed from one simple workspace.</p><div class="feature-list"><p>✓ Track every request with a unique reference</p><p>✓ See status changes and staff updates</p><p>✓ Keep a clear history of conversations</p></div></section>
-<section class="auth-card"><div class="tabs"><button class="tab active" data-target="login-panel">Sign in</button><button class="tab" data-target="register-panel">Create account</button></div>
-<div id="login-panel"><h2>Welcome back</h2><p class="muted">Sign in to manage your service requests.</p><form method="post"><?=csrf_field()?><input type="hidden" name="action" value="login"><label>Email address<input type="email" name="email" required autocomplete="email"></label><label>Password<input type="password" name="password" required autocomplete="current-password"></label><button class="btn primary full">Sign in</button></form></div>
-<?php if($needsBootstrap): ?><div class="bootstrap-box"><h3>First-time administrator setup</h3><p class="muted">Create the first administrator account. This option disappears after an administrator is created.</p><form method="post"><?=csrf_field()?><input type="hidden" name="action" value="bootstrap_admin"><label>Administrator name<input name="name" required maxlength="120"></label><label>Administrator email<input type="email" name="email" required></label><label>Password (minimum 10 characters)<input type="password" name="password" required minlength="10"></label><button class="btn secondary full">Create first administrator</button></form></div><?php endif; ?>
-<div id="register-panel" hidden><h2>Create your account</h2><p class="muted">New customers can register here.</p><form method="post"><?=csrf_field()?><input type="hidden" name="action" value="register"><label>Full name<input name="name" required maxlength="120"></label><label>Email address<input type="email" name="email" required></label><label>Password<input type="password" name="password" required minlength="8"></label><button class="btn primary full">Create account</button></form></div></section></div>
+<section class="auth-card"><?php if($portal === 'customer'): ?><div class="tabs"><button class="tab active" data-target="login-panel">Sign in</button><button class="tab" data-target="register-panel">Create account</button></div><?php else: ?><h2><?= $portal === 'admin' ? 'Administrator sign in' : 'Staff sign in' ?></h2><?php endif; ?>
+<div id="login-panel"><h2>Welcome back</h2><p class="muted"><?= $portal === 'admin' ? 'Administrator sign-in.' : ($portal === 'staff' ? 'Staff workspace sign-in.' : 'Sign in to manage your service requests.') ?></p><form method="post"><?=csrf_field()?><input type="hidden" name="action" value="login"><label>Email address<input type="email" name="email" required autocomplete="email"></label><label>Password<input type="password" name="password" required autocomplete="current-password"></label><button class="btn primary full">Sign in</button></form><?php if($portal === 'customer'): ?><p class="muted portal-links"><a href="admin/">Administrator portal</a> · <a href="staff/">Staff portal</a></p><?php endif; ?></div>
+
+<?php if($portal === 'customer'): ?><div id="register-panel" hidden><h2>Create your account</h2><p class="muted">New customers can register here.</p><form method="post"><?=csrf_field()?><input type="hidden" name="action" value="register"><label>Full name<input name="name" required maxlength="120"></label><label>Email address<input type="email" name="email" required></label><label>Password<input type="password" name="password" required minlength="8"></label><button class="btn primary full">Create account</button></form></div><?php endif; ?></section></div>
 <?php elseif($view==='admin_users' && is_admin()): ?>
 <div class="page-heading"><p class="eyebrow">ADMINISTRATION</p><h1>User management</h1><p>Create staff and administrator accounts, and manage existing user roles.</p></div>
 <div class="admin-grid"><section class="panel"><h2>Create an account</h2><p class="muted">Only administrators can create staff or additional administrator accounts.</p><form method="post"><?=csrf_field()?><input type="hidden" name="action" value="create_user"><label>Full name<input name="name" required maxlength="120"></label><label>Email address<input type="email" name="email" required></label><label>Temporary password (minimum 10 characters)<input type="password" name="password" required minlength="10"></label><label>Account role<select name="role"><option value="staff">Staff</option><option value="admin">Administrator</option></select></label><button class="btn primary">Create account</button></form></section>
@@ -208,4 +198,4 @@ function badge(string $status): string { return strtolower(str_replace(' ','-', 
 <section class="panel table-panel"><div class="panel-heading"><div><h2>Request list</h2><p class="muted"><?=is_staff()?'All customer requests':'Your submitted requests'?></p></div><input id="requestSearch" class="search" placeholder="Search requests..."></div>
 <?php if(!$requests): ?><div class="empty"><div class="empty-icon">▤</div><h3>No requests yet</h3><p>Your requests will appear here after submission.</p><a class="btn primary" href="?view=new">Submit your first request</a></div><?php else: ?><div class="table-wrap"><table id="requestsTable"><thead><tr><th>Reference</th><th>Request</th><?php if(is_staff()): ?><th>Customer</th><?php endif; ?><th>Priority</th><th>Status</th><th>Last updated</th><th></th></tr></thead><tbody><?php foreach($requests as $r): ?><tr><td class="reference"><?=e($r['reference_code'])?></td><td><strong><?=e($r['title'])?></strong><small class="cell-sub"><?=e($r['category'])?></small></td><?php if(is_staff()): ?><td><?=e($r['customer_name'])?></td><?php endif; ?><td><?=e($r['priority'])?></td><td><span class="status <?=e(badge($r['status']))?>"><?=e($r['status'])?></span></td><td><?=e(date('M j, Y',strtotime($r['updated_at'])))?></td><td><a class="table-link" href="?view=request&id=<?=$r['id']?>">View →</a></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?></section>
 <?php endif; ?>
-</main><footer>ServiceDesk · Service Request Management System · Built with PHP & MySQL</footer><script src="assets/app.js"></script></body></html>
+</main><footer>ServiceDesk · Service Request Management System · Built with PHP & MySQL</footer><script src="<?=e($assetPrefix)?>assets/app.js"></script></body></html>
