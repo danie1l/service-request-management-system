@@ -37,10 +37,21 @@ PHP 8+, MySQL, PDO, HTML5, CSS3 and vanilla JavaScript.
 - Email: `staff@servicedesk.demo`
 - Password: `AdminDemo@2026!`
 
-**Customer demo login**
+**Customer demo logins**
 
-- Email: `customer@servicedesk.demo`
+- `customer@servicedesk.demo`
+- `olivia@servicedesk.demo`
+- `michael@servicedesk.demo`
+- `ava@servicedesk.demo`
+
+Password for all: `AdminDemo@2026!`
+
+**Second staff demo login**
+
+- Email: `jordan.staff@servicedesk.demo`
 - Password: `AdminDemo@2026!`
+
+The additional showcase accounts and realistic sample requests are provided in `demo_data.sql`. Import that file once in phpMyAdmin after the main database setup. It is designed to avoid creating duplicate demo accounts and sample requests when imported again.
 
 These are public showcase credentials. Use these accounts only to explore the demo; do not enter real or sensitive information.
 
