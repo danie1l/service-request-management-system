@@ -6,7 +6,8 @@ A responsive PHP/MySQL application for submitting, tracking and processing custo
 
 - Public customer registration; new registrations always receive the customer role.
 - Secure sign-in using PHP password hashing and session regeneration.
-- One-time first-administrator setup, available only while no administrator exists.
+- Separate customer, staff and administrator portal entry points (`/`, `/staff/` and `/admin/`).
+- Server-side role checks prevent customers from entering staff/admin portals and prevent staff from entering the administrator portal.
 - Administrator dashboard for creating staff and additional administrator accounts.
 - Administrator user management with protected role changes and last-admin safeguards.
 - Customer request submission, unique reference codes and request tracking.
@@ -27,9 +28,17 @@ PHP 8+, MySQL, PDO, HTML5, CSS3 and vanilla JavaScript.
 3. Update the database connection values in `config.php` for your environment.
 4. Place the project folder in your PHP server document root.
 5. Open the application in your browser.
-6. On the sign-in page, use **First-time administrator setup** to create the first administrator. This setup is available only while the database has no administrator account.
-7. Sign in as the administrator. Open **User management** to create staff accounts or additional administrators.
-8. Customers use **Create account** on the sign-in page. Public registration always creates customer accounts.
+6. Provision the first administrator privately through the hosting control panel before opening the administrator portal. Do not expose administrator setup through public customer registration.
+7. Sign in at `/admin/`. Open **User management** to create staff accounts or additional administrators.
+8. Staff sign in at `/staff/`. Customers use **Create account** on the public home page; public registration always creates customer accounts.
+
+## Portal addresses
+
+- Customer portal: `/`
+- Staff portal: `/staff/`
+- Administrator portal: `/admin/`
+
+The staff and administrator entry points share the central application and database, but enforce role access on the server. A separate URL is not a substitute for authentication and authorization.
 
 ## Roles
 
