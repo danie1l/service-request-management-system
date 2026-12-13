@@ -1,2 +1,4 @@
 document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));button.classList.add('active');document.querySelectorAll('#login-panel,#register-panel').forEach(panel=>panel.hidden=panel.id!==button.dataset.target)}));
 const search=document.getElementById('requestSearch');if(search){search.addEventListener('input',()=>{const term=search.value.toLowerCase();document.querySelectorAll('#requestsTable tbody tr').forEach(row=>row.hidden=!row.innerText.toLowerCase().includes(term));});}
+
+const userSearch=document.getElementById('userSearch');if(userSearch){userSearch.addEventListener('input',()=>{const term=userSearch.value.toLowerCase();document.querySelectorAll('#usersTable tbody tr').forEach(row=>row.hidden=!row.innerText.toLowerCase().includes(term));});}
