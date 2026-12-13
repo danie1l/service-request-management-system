@@ -138,6 +138,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo) {
     } catch (RuntimeException $ex) { flash($ex->getMessage(),'error'); redirect(); }
 }
 
+if (user()) {
+    $role = user()['role'] ?? 'customer';
+    if ($portal === 'customer' && $role === 'admin') redirect('admin/');
+    if ($portal === 'customer' && $role === 'staff') redirect('staff/');
+    if ($portal === 'admin' && $role !== 'admin') redirect('../index.php');
+    if ($portal === 'staff' && !in_array($role, ['staff','admin'], true)) redirect('../index.php');
+}
 $flash = $_SESSION['flash'] ?? null; unset($_SESSION['flash']);
 $view = $_GET['view'] ?? 'dashboard';
 $requests = []; $selected = null; $updates = []; $staff = []; $managedUsers = []; $needsBootstrap = false;
