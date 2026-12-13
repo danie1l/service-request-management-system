@@ -45,12 +45,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo) {
             $account = $stmt->fetch();
             if ($portal === 'admin' && (!$account || $account['role'] !== 'admin')) throw new RuntimeException('Administrator access required.');
             if ($portal === 'staff' && (!$account || !in_array($account['role'], ['staff','admin'], true))) throw new RuntimeException('Staff access required.');
+            if ($portal === 'customer' && $account && $account['role'] !== 'customer') throw new RuntimeException('Please use your dedicated staff or administrator portal.');
             if (!$account || !password_verify($_POST['password'] ?? '', $account['password'])) {
                 throw new RuntimeException('The email or password is incorrect.');
             }
             session_regenerate_id(true);
             $_SESSION['user'] = ['id'=>(int)$account['id'],'name'=>$account['name'],'email'=>$account['email'],'role'=>$account['role']];
             flash('Welcome back, ' . $account['name'] . '.');
+            if ($account['role'] === 'admin') redirect($portal === 'customer' ? 'admin/' : 'index.php');
+            if ($account['role'] === 'staff') redirect($portal === 'customer' ? 'staff/' : 'index.php');
             redirect('index.php');
         }
         if ($action === 'logout') { $_SESSION = []; session_destroy(); redirect(); }
