@@ -21,6 +21,19 @@ A responsive PHP/MySQL application for submitting, tracking and processing custo
 
 PHP 8+, MySQL, PDO, HTML5, CSS3 and vanilla JavaScript.
 
+## Live demo
+
+- Application: https://stockflow-demo.freedev.app/servicedesk/
+- Administrator portal: https://stockflow-demo.freedev.app/servicedesk/admin/
+- Staff portal: https://stockflow-demo.freedev.app/servicedesk/staff/
+
+**Administrator demo login**
+
+- Email: `admin@servicedesk.demo`
+- Password: `AdminDemo@2026!`
+
+These are public showcase credentials. Use this account only to explore the demo; do not enter real or sensitive information. The administrator can create staff accounts from **User management**.
+
 ## Setup
 
 1. Create a MySQL database named `service_requests` (or use the database name assigned by your host).
