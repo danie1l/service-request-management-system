@@ -1,52 +1,49 @@
 # ServiceDesk — Service Request Management System
 
-A responsive PHP/MySQL application for submitting, tracking and processing customer service requests. Built as a portfolio project to demonstrate practical backend development, authentication, relational database design and role-based workflows.
+A responsive PHP/MySQL application for submitting, tracking and processing customer service requests. Built to demonstrate backend development, authentication, relational database design and role-based workflows.
 
 ## Features
 
-- Customer registration and secure sign-in using PHP password hashing.
-- Submit service requests with category, description and priority.
-- Unique reference code for every request.
-- Customer dashboard to track submitted requests.
-- Staff workspace to review requests, add updates and change statuses.
-- Admin assignment of requests to staff members.
+- Public customer registration; new registrations always receive the customer role.
+- Secure sign-in using PHP password hashing and session regeneration.
+- One-time first-administrator setup, available only while no administrator exists.
+- Administrator dashboard for creating staff and additional administrator accounts.
+- Administrator user management with protected role changes and last-admin safeguards.
+- Customer request submission, unique reference codes and request tracking.
+- Staff workspace for reviewing requests, changing statuses and adding updates.
+- Administrator assignment of requests to staff members.
 - Activity history for status changes, comments and assignments.
-- Prepared SQL statements, output escaping and CSRF tokens.
-- Responsive interface with request search and status indicators.
+- PDO prepared statements, output escaping and CSRF tokens.
+- Responsive interface and request/user search.
 
 ## Technology
 
 PHP 8+, MySQL, PDO, HTML5, CSS3 and vanilla JavaScript.
 
-## Local setup
+## Setup
 
-1. Create a MySQL database named `service_requests`.
-2. Import `database.sql` into that database.
-3. Edit the database constants in `config.php` to match your local environment.
-4. Place the project folder in your PHP server document root (for example, `htdocs` in XAMPP).
-5. Open the project in your browser.
-6. Register an account through the website.
-7. To promote your account to administrator, run this query in phpMyAdmin, replacing the email:
+1. Create a MySQL database named `service_requests` (or use the database name assigned by your host).
+2. Import `database.sql` into that database. The script creates the required tables and does not delete existing records.
+3. Update the database connection values in `config.php` for your environment.
+4. Place the project folder in your PHP server document root.
+5. Open the application in your browser.
+6. On the sign-in page, use **First-time administrator setup** to create the first administrator. This setup is available only while the database has no administrator account.
+7. Sign in as the administrator. Open **User management** to create staff accounts or additional administrators.
+8. Customers use **Create account** on the sign-in page. Public registration always creates customer accounts.
 
-   ```sql
-   UPDATE users SET role = 'admin' WHERE email = 'your-email@example.com';
-   ```
+## Roles
 
-8. Sign out and sign back in. The admin role will now be active.
-
-To create staff accounts, register them normally and then run:
-
-```sql
-UPDATE users SET role = 'staff' WHERE email = 'staff-email@example.com';
-```
+- **Customer:** submits requests and tracks their own requests.
+- **Staff:** sees incoming requests, updates their status and posts progress comments.
+- **Administrator:** all staff permissions, request assignment, staff/admin account creation and user-role management.
 
 ## Deployment
 
-Create the MySQL database in your hosting control panel, import `database.sql`, and update `config.php` with the host, database name, username and password supplied by your host. Upload the project files to the web root. Keep database credentials private and use HTTPS.
+Create the MySQL database in your hosting control panel, import `database.sql`, update `config.php` with the host, database name, username and password supplied by your host, and upload the project files. Keep database credentials private and use HTTPS. Do not commit hosting passwords to GitHub.
 
 ## Demo safety
 
-This is a portfolio demonstration. Do not use it to store sensitive customer information without additional production hardening, backups, rate limiting, email verification, password reset, audit logging and operational monitoring.
+This is a portfolio demonstration. Do not use it for sensitive customer information without further production hardening, including backups, rate limiting, email verification, password reset, audit logging and operational monitoring.
 
 ## Author
 
