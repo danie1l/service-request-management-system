@@ -32,7 +32,12 @@ PHP 8+, MySQL, PDO, HTML5, CSS3 and vanilla JavaScript.
 - Email: `admin@servicedesk.demo`
 - Password: `AdminDemo@2026!`
 
-These are public showcase credentials. Use this account only to explore the demo; do not enter real or sensitive information. The administrator can create staff accounts from **User management**.
+**Staff demo login**
+
+- Email: `staff@servicedesk.demo`
+- Password: `AdminDemo@2026!`
+
+These are public showcase credentials. Use these accounts only to explore the demo; do not enter real or sensitive information.
 
 ## Setup
 
